@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Weekly Papers",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Find recent arXiv papers and add a balanced weekly selection to a Zotero collection.",
   "icons": { "48": "icon.svg", "96": "icon.svg" },
   "applications": {

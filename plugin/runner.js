@@ -65,6 +65,7 @@ var PaperRunner = (() => {
         const plan = PaperCore.select(cfg, results.papers, snapshot.rows, counts, reserved);
         batch = {
           week: key, start, cutoff: results.time, counts, stats: plan.stats,
+          topicNames: Object.fromEntries(cfg.topics.map(t => [t.id, t.name])),
           warnings: [...snapshot.warnings, ...results.warnings],
           inbox: snapshot.inbox, destination: cfg.inbox, tag: cfg.tag, pdf: cfg.pdf,
           slots: plan.choices.map(choice => ({ ...choice, status: "preview" })),

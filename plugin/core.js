@@ -29,7 +29,9 @@ var PaperCore = (() => {
   }
 
   function validate(cfg) {
-    const invalid = message => { throw new Error(message); };
+    const invalid = (message, topicID, field, conflictID) => {
+      throw Object.assign(new Error(message), {topicID, field, conflictID});
+    };
     const checkList = (a, label, required = false) => {
       if (!Array.isArray(a) || (required && !a.length) ||
           a.some(s => typeof s !== "string" || !s.trim() || /[\r\n"\\]/.test(s))) {
@@ -56,16 +58,22 @@ var PaperCore = (() => {
     if (cfg.categories.some(c => !/^[a-z][\w.-]*$/i.test(c))) invalid("arXiv 분야 코드를 확인하세요.");
     checkList(cfg.domain, "응용 분야", true);
     checkList(cfg.exclude, "공통 제외어");
-    const ids = new Set();
+    const ids = new Set(), names = new Map();
     for (const t of cfg.topics) {
-      if (!/^[a-z][a-z0-9_]*$/.test(t.id) || ids.has(t.id) || !t.name.trim()) invalid("주제 이름과 ID를 확인하세요.");
+      if (typeof t.id !== "string" || !/^[a-z][a-z0-9_]*$/.test(t.id) || ids.has(t.id)
+          || typeof t.enabled !== "boolean") invalid("주제 ID와 선택 상태를 확인하세요.");
       ids.add(t.id);
-      checkList(t.methods, t.name, t.enabled);
-      checkList(t.collections, t.name);
-      checkList(t.exclude, t.name);
-      checkList(t.seeds, t.name);
-      checkList(t.negative, t.name);
-      if (t.negative.length && !t.seeds.length) invalid(t.name + "의 기준 논문을 입력하세요.");
+      if (typeof t.name !== "string" || !t.name.trim()) invalid("주제 이름을 입력하세요.", t.id, "name");
+      const name = t.name.trim().normalize("NFKC").replace(/\s+/g, " ").toLowerCase();
+      if (names.has(name)) invalid("‘" + t.name + "’ 이름의 주제가 이미 있습니다.", t.id, "name", names.get(name));
+      names.set(name, t.id);
+      if (t.enabled && !t.methods?.length) invalid("‘" + t.name + "’의 검색 표현을 입력하세요.", t.id, "methods");
+      checkList(t.methods, t.name + " 검색 표현");
+      checkList(t.collections, t.name + " 하위 컬렉션");
+      checkList(t.exclude, t.name + " 제외어");
+      checkList(t.seeds, t.name + " 기준 논문");
+      checkList(t.negative, t.name + " 제외 논문");
+      if (t.negative.length && !t.seeds.length) invalid(t.name + "의 기준 논문을 입력하세요.", t.id, "seeds");
     }
     if (!enabled(cfg).length) invalid("관심 주제를 한 개 이상 선택하세요.");
     return cfg;

@@ -53,16 +53,28 @@
   <html:section>
     <html:div class="wp-line">
       <html:h2>관심 주제</html:h2>
-      <html:span id="wp-active" class="wp-muted"></html:span>
+      <html:div class="wp-actions">
+        <html:span id="wp-active" class="wp-muted"></html:span>
+        <html:button type="button" id="wp-add-topic">＋ 주제 추가</html:button>
+      </html:div>
     </html:div>
     <html:div id="wp-topics" class="wp-grid"></html:div>
-    <html:details>
-      <html:summary>주제별 검색어와 집계 경로 편집</html:summary>
-      <html:div class="wp-grid">
-        <html:label>편집할 주제<html:select id="wp-topic"></html:select></html:label>
-        <html:label>주제 상위 컬렉션<html:input id="wp-root" type="text"/></html:label>
+    <html:div id="wp-editor" hidden="hidden" role="group" aria-labelledby="wp-editor-title">
+      <html:div class="wp-line">
+        <html:strong id="wp-editor-title">주제 편집</html:strong>
+        <html:button type="button" id="wp-delete-topic" class="wp-danger">주제 삭제</html:button>
       </html:div>
-      <html:label>집계할 하위 컬렉션<html:input id="wp-collections" type="text"/></html:label>
+      <html:div id="wp-confirm" hidden="hidden">
+        <html:p id="wp-confirm-text"></html:p>
+        <html:div class="wp-actions">
+          <html:button type="button" id="wp-cancel-delete">취소</html:button>
+          <html:button type="button" id="wp-confirm-delete" class="wp-danger">삭제 확인</html:button>
+        </html:div>
+      </html:div>
+      <html:div class="wp-grid">
+        <html:label>주제 이름<html:input id="wp-name" type="text" required="required" placeholder="예) Prediction"/></html:label>
+        <html:label>집계할 하위 컬렉션<html:input id="wp-collections" type="text" placeholder="선택 사항"/></html:label>
+      </html:div>
       <html:label>검색 표현 (쉼표 또는 줄바꿈으로 구분)<html:textarea rows="3" id="wp-methods"></html:textarea></html:label>
       <html:label>주제별 제외어<html:input type="text" id="wp-exclude-topic"/></html:label>
       <html:details>
@@ -71,7 +83,8 @@
         <html:label>기준 논문 ID<html:input type="text" id="wp-seeds" placeholder="ArXiv:1234.56789"/></html:label>
         <html:label>제외 논문 ID<html:input type="text" id="wp-negative"/></html:label>
       </html:details>
-    </html:details>
+    </html:div>
+    <html:label id="wp-root-label">주제 상위 컬렉션 (모든 주제 공통)<html:input id="wp-root" type="text"/></html:label>
     <html:details>
       <html:summary>공통 검색 조건</html:summary>
       <html:label>arXiv 분야 코드<html:input type="text" id="wp-categories"/></html:label>
@@ -86,6 +99,7 @@
   </html:section>
   <html:div class="wp-footer">
     <html:button type="button" id="wp-reset">기본값 불러오기</html:button>
+    <html:button type="button" id="wp-discard" hidden="hidden">변경 취소</html:button>
     <html:span id="wp-feedback" role="status"></html:span>
     <html:button type="button" id="wp-save" class="wp-primary">설정 저장</html:button>
   </html:div>

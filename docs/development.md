@@ -1,4 +1,4 @@
-# Weekly Papers 개발 및 동작
+# Weekly Papers v1.1.0 개발 및 동작
 
 ## 구성
 
@@ -15,6 +15,8 @@
 | [runner.js](../plugin/runner.js) | 미리보기, 등록 계획 저장, 중단된 작업 복구 |
 | [pane.xhtml](../plugin/pane.xhtml), [pane.css](../plugin/pane.css), [pane.js](../plugin/pane.js) | 설정 화면과 실행 기록 |
 | [weekly.test.js](../tests/weekly.test.js) | 네트워크 연결 없이 실행하는 회귀 테스트 |
+| [package_guide.py](../scripts/package_guide.py), [guide.css](../scripts/guide.css) | 한국어 HTML 설명서 생성과 공유용 ZIP 조립 |
+| [release.yml](../.github/workflows/release.yml) | 버전 태그 검사, 테스트, 빌드와 GitHub Releases 게시 |
 
 ## 빌드
 
@@ -25,7 +27,43 @@ make test
 make build
 ```
 
-`make check`는 테스트와 빌드를 순서대로 실행합니다. Makefile에 열거한 플러그인 파일만 압축하며 최상위에 `manifest.json`과 `bootstrap.js`가 위치합니다. 배포할 때는 버전을 올리고 기존 ID를 유지하세요. 설치에 필요한 `update_url`은 수동 배포용 예약 도메인 `.invalid`로 설정했습니다.
+`make check`는 테스트와 XPI 빌드를 실행합니다. Makefile에 열거한 플러그인 파일만 압축하며 최상위에 `manifest.json`과 `bootstrap.js`가 위치합니다. 설치에 필요한 `update_url`은 수동 배포용 예약 도메인 `.invalid`로 설정했습니다.
+
+공유용 ZIP까지 로컬에서 확인하려면 Python 3.10 이상과 Markdown 변환기를 준비합니다. 아래 예시는 Linux와 macOS용입니다.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements.txt
+make package PYTHON=.venv/bin/python
+```
+
+`make package`는 테스트와 XPI 빌드 후 [사용 설명서](USER_GUIDE.md)의 설치 파일명과 목차 링크를 검사합니다. Markdown 원본, 오프라인 HTML, 화면 예시와 방금 만든 XPI를 한 폴더에 담아 압축합니다. `dist/`는 Git에서 제외되며 이전 버전의 파일은 새 ZIP에 들어가지 않습니다.
+
+## GitHub Releases로 배포하기
+
+1. [manifest.json](../plugin/manifest.json)의 `version`을 정하고 기존 플러그인 ID를 유지합니다. 태그에만 `v`를 붙입니다. 예를 들어 버전이 `1.1.0`이면 태그는 `v1.1.0`입니다.
+2. README와 사용 설명서의 버전, 설치 파일명, 변경된 화면을 갱신합니다. 아래 [배포 전 확인](#배포-전-확인)을 마치고 소스, 문서, 빌드 스크립트와 워크플로를 함께 커밋합니다. 기존에 추적하던 `dist/` 파일을 제거하는 변경도 첫 전환 커밋에 포함합니다.
+3. 배포할 커밋에서 다음 명령을 실행합니다. 이미 사용한 태그는 그대로 두고 다음 배포에는 새 버전을 사용합니다.
+
+```sh
+git push origin main
+git tag -a v1.1.0 -m "Weekly Papers v1.1.0"
+git push origin v1.1.0
+```
+
+4. GitHub의 **Actions → Release Weekly Papers**에서 `build`와 `publish` 결과를 확인합니다. [Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에 `weekly-papers-1.1.0.xpi`와 `weekly-papers-1.1.0-ko.zip`이 모두 있는지 확인합니다.
+
+일반 브랜치 푸시로는 배포가 시작되지 않습니다. [태그 필터](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore)에 맞는 태그를 푸시하면 워크플로가 태그와 플러그인 버전을 대조합니다. 일치하지 않거나 테스트·패키징이 실패하면 게시 단계가 실행되지 않습니다.
+
+빌드 작업에는 저장소 읽기 권한만 부여합니다. 게시 작업은 [GitHub Actions의 기본 토큰](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)에 `contents: write` 권한을 부여해 [gh release create](https://cli.github.com/manual/gh_release_create)로 기존 태그에 릴리스를 만듭니다. 별도 개인 토큰과 Zotero API 키는 필요 없습니다. 비공개 저장소에서 배포하면 저장소를 읽을 수 있는 사용자가 릴리스에 접근할 수 있습니다.
+
+## 주제 편집과 기록 호환성
+
+설정 창은 저장된 설정의 복사본을 편집합니다. 체크박스는 검색 여부를 바꾸고 **편집**은 해당 주제의 입력란을 엽니다. **설정 저장**을 누르면 이름 중복, 선택된 주제와 검색 표현을 검사하고 프로필에 반영합니다. **변경 취소**는 저장된 설정을 복원합니다.
+
+새 주제는 이름과 독립적인 `topic_` 접두사와 UUID로 식별합니다. 이름 변경 시 ID를 유지해 Inbox에서 분류를 기다리는 기존 논문을 계속 셉니다. 삭제 후 같은 이름으로 다시 만들면 새 ID를 부여합니다. 기존 항목, 컬렉션과 확정한 회차는 수정하지 않습니다.
+
+v1.1.0부터 회차별 `topicNames`에 선정 당시의 주제 이름을 기록합니다. 이전 형식의 회차에는 기본 주제명, 현재 주제명, ID 순으로 표시할 값을 찾습니다. 설정을 저장하면 미리보기 캐시는 비우며, 이미 확정한 회차의 재시도는 원래 선정 목록을 사용합니다.
 
 ## 검색과 선정
 
@@ -49,5 +87,7 @@ make build
 - 검색 실패 시 자동 확인은 30분 뒤에 재개합니다. 목록이 확정된 회차의 부분 실패는 시도 횟수가 3회 미만이고 30분이 경과하면 자동으로 재시도합니다. 미완료 회차는 설정 창에서 수동으로 재시도할 수도 있습니다.
 
 ## 배포 전 확인
+
+기존 버전에 저장한 주제와 일정이 업데이트 후 유지되는지 확인합니다. 새 주제를 추가하고 다른 주제를 편집한 뒤 저장과 재시작을 시험합니다. 이름 중복, 빈 검색 표현, 마지막 주제 삭제, 삭제 취소, 과거 회차의 이름 표시도 확인합니다.
 
 깨끗한 Zotero 테스트 프로필에서 XPI를 설치하고, 테스트용 등록 컬렉션을 준비합니다. 도구 메뉴가 열리는지, 서울 시간 예약이 맞는지, 미리보기에서 항목이 생기지 않는지 확인합니다. 등록 후에는 태그, PDF 부모 관계, 같은 주 재실행, 재시도, 앱 재시작 후의 기록을 확인합니다. 실제 검색 서버의 응답 상태와 Zotero 파일 동기화는 별도로 확인합니다.

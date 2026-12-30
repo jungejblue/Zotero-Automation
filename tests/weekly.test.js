@@ -72,6 +72,23 @@ test("reject bad preferences before connecting to any service", () => {
   }
 });
 
+test("custom topics require distinct names, stable IDs and search expressions when enabled", () => {
+  const cfg = config();
+  const topic = {id: "topic_123abc", name: "경로 예측", enabled: true,
+    methods: ["trajectory prediction"], collections: [], exclude: [], seeds: [], negative: []};
+  const check = changes => core.validate({...cfg, topics: [...cfg.topics, {...topic, ...changes}]});
+  for (const name of ["", "    ", "  PLANning ", "World   Model", "ＶＬＭ"]) {
+    assert.throws(() => check({name}), {topicID: topic.id, field: "name"});
+  }
+  assert.throws(() => check({id: "planning"}), /ID/);
+  assert.throws(() => check({id: "bad-id"}), /ID/);
+  assert.throws(() => check({methods: []}), {topicID: topic.id, field: "methods"});
+  const p = paper(40, "Trajectory prediction for autonomous driving");
+  assert.deepEqual(Object.keys(core.scores(p, check({}))), [topic.id]);
+  assert.deepEqual(Object.keys(core.scores(p, check({enabled: false, methods: []}))), []);
+  assert.throws(() => core.validate({...cfg, topics: [{...topic, enabled: false}]}), /한 개 이상/);
+});
+
 test("arXiv query combines date, categories, application and method phrases", () => {
   const cfg = config();
   const q = discovery.query(cfg, cfg.topics[0], now - core.DAY * 7, now);
@@ -160,6 +177,41 @@ function fixture() {
   return {cfg, state, runner, actions, rows, library, checkpoints,
     run(mode, extra = {}) { return runner.execute({cfg, now, mode, state, ...extra}); }};
 }
+
+test("rename preserves inbox counts and deletion keeps past names and duplicate protection", async () => {
+  const f = fixture();
+  const custom = {...f.cfg.topics[2], id: "topic_abc", name: "경로 계획"};
+  f.cfg.topics = [custom];
+  const first = await f.run("apply");
+  assert.equal(first.slots[0].primary, custom.id);
+  custom.name = "Motion Planning";
+  assert.equal(first.topicNames[custom.id], "경로 계획");
+  const next = await f.run("preview", {now: now + 7 * core.DAY});
+  assert.equal(next.topicNames[custom.id], "Motion Planning");
+  assert.equal(next.counts.pending[custom.id], 1);
+  f.cfg.topics = [{...custom, id: "topic_new"}];
+  const fresh = await f.run("preview", {now: now + 7 * core.DAY});
+  assert.deepEqual(Object.keys(fresh.counts.pending), ["topic_new"]);
+  assert.equal(fresh.counts.pending.topic_new, 0);
+  assert.equal(fresh.slots.length, 0);
+  assert.equal(fresh.stats.duplicates, 1);
+  assert.equal(f.rows.length, 1);
+  assert.equal((await f.run("apply")).topicNames.topic_abc, "경로 계획");
+});
+
+test("existing 1.0 runs can retry a PDF after the original topic was removed", async () => {
+  const f = fixture();
+  f.cfg.limit = 1;
+  const attach = f.library.attach;
+  f.library.attach = () => { throw Error("offline"); };
+  const batch = await f.run("apply");
+  delete batch.topicNames;
+  f.cfg.topics = f.cfg.topics.filter(t => t.id !== batch.slots[0].primary);
+  f.library.attach = attach;
+  const retried = await f.run("retry");
+  assert.equal(retried.slots[0].status, "done");
+  assert.deepEqual(f.actions, ["search", "parent", "pdf"]);
+});
 
 test("preview is read-only, apply rechecks duplicates and repeated runs keep the weekly cap", async () => {
   const f = fixture();

@@ -49,9 +49,29 @@
 #weekly-papers button.wp-primary { color: white; background: #146b60; border-color: transparent; font-weight: 600; }
 #weekly-papers button:enabled:hover { box-shadow: inset 0 0 0 1px var(--wp-accent); }
 #weekly-papers button:disabled { opacity: 0.5; cursor: default; }
+#weekly-papers .wp-topic {
+  display: flex; align-items: center; gap: 6px; padding: 3px 4px;
+  border-bottom: 1px solid var(--wp-border); min-width: 0;
+}
+#weekly-papers .wp-topic label {
+  flex: 1; display: flex; align-items: center; min-width: 0; overflow-wrap: anywhere; cursor: pointer;
+}
+#weekly-papers .wp-topic input { flex-shrink: 0; }
+#weekly-papers .wp-topic button {
+  flex-shrink: 0; padding: 2px 8px; color: var(--wp-accent); font-size: .93em; border-color: transparent;
+}
+#weekly-papers .wp-topic:has([aria-expanded="true"]) { background: var(--wp-soft); }
+#weekly-papers #wp-editor {
+  padding: 12px 14px; margin-top: 10px; border-radius: 8px;
+  background: var(--wp-soft); border: 1px solid var(--wp-border);
+}
+#weekly-papers #wp-editor strong { color: var(--wp-accent); }
+#weekly-papers #wp-editor :is(input,textarea) { background-color: Canvas; color: CanvasText; }
+#weekly-papers #wp-confirm { overflow-wrap: anywhere; }
+#weekly-papers #wp-root-label { margin-top: 10px; }
 #weekly-papers #wp-status:not(:empty) { margin-top: 10px; }
 #weekly-papers :is(#wp-status, #wp-feedback, #wp-warnings, .wp-paper) { overflow-wrap: anywhere; }
-#weekly-papers .wp-error, #weekly-papers #wp-warnings { color: light-dark(#9c360d,#ffb798); }
+#weekly-papers .wp-error, #weekly-papers .wp-danger, #weekly-papers #wp-warnings { color: light-dark(#9c360d,#ffb798); }
 #weekly-papers .wp-paper { padding: 9px 0; border-top: 1px solid var(--wp-border); }
 #weekly-papers .wp-paper button { text-align: left; color: var(--wp-accent); font-weight: 550; border: none; padding: 0; min-height: 0; }
 #weekly-papers .wp-paper button:hover { box-shadow: none; text-decoration: underline; }

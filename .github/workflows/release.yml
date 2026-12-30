@@ -1,0 +1,65 @@
+name: Release Weekly Papers
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Check the tag against the plugin version
+        run: |
+          version=$(node -p "require('./plugin/manifest.json').version")
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected tag v$version for plugin/manifest.json"
+            exit 1
+          fi
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Test and build both packages
+        run: |
+          python3 -m pip install -r scripts/requirements.txt
+          make package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: weekly-papers
+          path: |
+            dist/weekly-papers-*.xpi
+            dist/weekly-papers-*-ko.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: weekly-papers
+          path: dist
+      - name: Publish the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base="dist/weekly-papers-${GITHUB_REF_NAME#v}"
+          test -s "$base.xpi"
+          test -s "$base-ko.zip"
+          gh release create "$GITHUB_REF_NAME" "$base.xpi" "$base-ko.zip" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Weekly Papers $GITHUB_REF_NAME" \
+            --notes "Zotero 10.0.x에서 XPI 파일을 설치하세요. 한국어 사용 설명서와 화면 예시는 설치 파일과 함께 -ko.zip에 들어 있습니다." \
+            --generate-notes

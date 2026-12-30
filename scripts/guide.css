@@ -1,0 +1,22 @@
+:root {color-scheme:light dark;--bg:#f1f6f4;--paper:#fff;--text:#172828;--accent:#08675b;--line:#cfdfdc;--subtle:#eef7f5;--code:#ecf2f3}
+@media(prefers-color-scheme:dark){:root{--bg:#0d191a;--paper:#142325;--text:#e7f1f0;--accent:#84ddcd;--line:#385253;--subtle:#1d3434;--code:#23393b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.77 -apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:930px;padding:clamp(18px,5.5vw,65px);margin:2rem auto;background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:14px}
+h1,h2,h3{line-height:1.4;letter-spacing:-.025em;scroll-margin-top:1.3em;break-after:avoid}
+h1{font-size:clamp(26px,4vw,38px);margin:0}
+h1+p{font-size:.94rem;color:var(--accent)}
+h2{border-top:1px solid var(--line);font-size:1.52em;color:var(--accent);padding-top:1.45em;margin-top:2em}
+h3{margin-top:1.8em;font-size:1.16em}
+ol,ul{padding-left:1.6em}li{padding-left:.28em;margin:.4em 0}li::marker{font-weight:700;color:var(--accent)}
+a{color:var(--accent);text-underline-offset:3px}
+table{border-collapse:collapse;width:100%;font-size:.94em;margin:1.4em 0;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line);padding:.6em .85em;text-align:left;vertical-align:top}
+th{background:var(--subtle)}th:first-child{width:32%}table:first-of-type th:first-child{width:52%}
+code{background:var(--code);padding:.12em .32em;border-radius:.3em;font-size:.93em;word-break:break-word}
+pre{padding:1rem 1.1rem;background:var(--code);border-radius:7px;line-height:1.5;white-space:pre-wrap;break-inside:avoid}
+pre code{padding:0;white-space:pre-wrap}
+img{width:100%;max-width:655px;height:auto;display:block;margin:1.4em auto;border-radius:8px;border:1px solid var(--line)}
+blockquote{background:var(--subtle);padding:.3em 1.1em;border-left:4px solid var(--accent);margin:1.5em 0}hr{display:none}
+@media(max-width:720px){main{margin:0;border-radius:0}body{font-size:15px}th,td{padding:.55em .32em}pre{padding:.7em}table{font-size:.92em}}
+@media print{main{border:0;padding:0;margin:0}body{font-size:10pt}tr,img,blockquote{break-inside:avoid}img{max-height:18cm;object-fit:contain}h2{padding-top:1em;margin-top:1em}}
