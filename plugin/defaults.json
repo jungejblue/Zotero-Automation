@@ -36,10 +36,13 @@
       ],
       "methods": [
         "end-to-end",
-        "end to end",
         "E2E",
         "sensorimotor driving",
-        "closed-loop driving"
+        "closed-loop driving",
+        "closed-loop autonomous driving",
+        "planning-oriented autonomous driving",
+        "driving policy learning",
+        "direct perception driving"
       ],
       "exclude": [],
       "seeds": [],
@@ -57,76 +60,14 @@
         "3D object detection",
         "multi-object tracking",
         "semantic segmentation",
+        "instance segmentation",
         "occupancy prediction",
         "semantic occupancy",
         "lane detection",
-        "scene understanding"
-      ],
-      "exclude": [],
-      "seeds": [],
-      "negative": []
-    },
-    {
-      "id": "planning",
-      "name": "Planning",
-      "enabled": true,
-      "collections": [
-        "05_Planning"
-      ],
-      "methods": [
-        "planning",
-        "motion planning",
-        "trajectory planning",
-        "motion planner",
-        "trajectory planner",
-        "trajectory optimization",
-        "behavior planner",
-        "decision making"
-      ],
-      "exclude": [],
-      "seeds": [],
-      "negative": []
-    },
-    {
-      "id": "control",
-      "name": "Control",
-      "enabled": true,
-      "collections": [
-        "06_Control"
-      ],
-      "methods": [
-        "control",
-        "vehicle control",
-        "driving control",
-        "motion control",
-        "lateral control",
-        "longitudinal control",
-        "steering control",
-        "model predictive control",
-        "MPC",
-        "trajectory tracking",
-        "path tracking",
-        "end-to-end control"
-      ],
-      "exclude": [],
-      "seeds": [],
-      "negative": []
-    },
-    {
-      "id": "localization",
-      "name": "Localization",
-      "enabled": true,
-      "collections": [
-        "03_Localization & Mapping"
-      ],
-      "methods": [
-        "localization",
-        "localisation",
-        "SLAM",
-        "visual odometry",
-        "LiDAR odometry",
-        "ego pose estimation",
-        "map matching"
+        "scene understanding",
+        "BEV segmentation",
+        "bird's-eye view",
+        "panoptic segmentation"
       ],
       "exclude": [],
       "seeds": [],
@@ -149,47 +90,162 @@
         "LiDAR camera fusion",
         "radar camera fusion",
         "camera radar fusion",
-        "cross-modal fusion"
+        "cross-modal fusion",
+        "BEV fusion",
+        "LiDAR radar fusion"
       ],
       "exclude": [],
       "seeds": [],
       "negative": []
     },
     {
-      "id": "vla",
-      "name": "VLA",
+      "id": "localization",
+      "name": "Localization & Mapping",
       "enabled": true,
       "collections": [
-        "10_VLM & VLA"
+        "03_Localization & Mapping"
       ],
       "methods": [
-        "VLA",
-        "VLAs",
-        "vision-language-action",
-        "vision language action"
+        "localization",
+        "localisation",
+        "SLAM",
+        "visual odometry",
+        "LiDAR odometry",
+        "ego pose estimation",
+        "map matching",
+        "HD map construction",
+        "online mapping",
+        "HD map generation",
+        "vectorized map",
+        "map reconstruction",
+        "visual inertial odometry",
+        "simultaneous localization and mapping"
       ],
       "exclude": [],
       "seeds": [],
       "negative": []
     },
     {
-      "id": "vlm",
-      "name": "VLM",
+      "id": "prediction",
+      "name": "Prediction",
       "enabled": true,
       "collections": [
-        "10_VLM & VLA"
+        "04_Prediction"
       ],
       "methods": [
-        "VLM",
-        "VLMs",
-        "vision-language model",
-        "vision-language models",
-        "vision language model",
-        "vision language models",
-        "vision-language reasoning",
-        "vision-language planning",
-        "multimodal large language model",
-        "multimodal large language models"
+        "trajectory prediction",
+        "trajectory forecasting",
+        "motion prediction",
+        "motion forecasting",
+        "behavior prediction",
+        "behaviour prediction",
+        "intention prediction",
+        "multi-agent forecasting",
+        "future trajectories",
+        "pedestrian trajectory prediction",
+        "interaction-aware prediction",
+        "agent prediction"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "planning",
+      "name": "Planning",
+      "enabled": true,
+      "collections": [
+        "05_Planning"
+      ],
+      "methods": [
+        "motion planning",
+        "trajectory planning",
+        "path planning",
+        "behavior planning",
+        "behaviour planning",
+        "motion planner",
+        "trajectory planner",
+        "trajectory optimization",
+        "behavior planner",
+        "decision making",
+        "planning-oriented",
+        "route planning",
+        "end-to-end planning",
+        "planning for autonomous driving"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "control",
+      "name": "Control",
+      "enabled": true,
+      "collections": [
+        "06_Control"
+      ],
+      "methods": [
+        "vehicle control",
+        "driving control",
+        "motion control",
+        "lateral control",
+        "longitudinal control",
+        "steering control",
+        "model predictive control",
+        "MPC",
+        "trajectory tracking",
+        "path tracking",
+        "end-to-end control",
+        "adaptive cruise control",
+        "lane keeping control"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "imitation_learning",
+      "name": "Imitation Learning",
+      "enabled": true,
+      "collections": [
+        "07_Imitation Learning"
+      ],
+      "methods": [
+        "imitation learning",
+        "behavior cloning",
+        "behavioral cloning",
+        "behaviour cloning",
+        "behavioural cloning",
+        "learning from demonstrations",
+        "learning from demonstration",
+        "learning by imitation",
+        "inverse reinforcement learning",
+        "dataset aggregation",
+        "DAgger",
+        "expert demonstrations"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "transformer",
+      "name": "Transformer",
+      "enabled": true,
+      "collections": [
+        "08_Transformer"
+      ],
+      "methods": [
+        "transformer",
+        "transformers",
+        "vision transformer",
+        "spatiotemporal transformer",
+        "deformable attention",
+        "cross-attention",
+        "self-attention",
+        "multi-head attention",
+        "BEVFormer",
+        "TransFuser"
       ],
       "exclude": [],
       "seeds": [],
@@ -208,7 +264,91 @@
         "driving scene generation",
         "driving video generation",
         "future scene generation",
-        "scene forecasting"
+        "scene forecasting",
+        "future frame prediction",
+        "video world model",
+        "generative driving simulator",
+        "occupancy forecasting",
+        "latent dynamics model"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "vlm_vla",
+      "name": "VLM & VLA",
+      "enabled": true,
+      "collections": [
+        "10_VLM & VLA"
+      ],
+      "methods": [
+        "VLM",
+        "VLMs",
+        "VLA",
+        "VLAs",
+        "vision-language model",
+        "vision-language models",
+        "vision-language-action",
+        "vision-language reasoning",
+        "vision-language planning",
+        "language-action alignment",
+        "multimodal large language model",
+        "multimodal large language models",
+        "vision language driving"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "deep_learning",
+      "name": "Deep Learning",
+      "enabled": true,
+      "collections": [
+        "11_Deep Learning"
+      ],
+      "methods": [
+        "deep learning",
+        "deep neural network",
+        "deep neural networks",
+        "convolutional neural network",
+        "convolutional neural networks",
+        "deep reinforcement learning",
+        "representation learning",
+        "self-supervised learning",
+        "contrastive learning",
+        "multi-task learning",
+        "knowledge distillation",
+        "domain adaptation",
+        "diffusion models"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "dataset_benchmark",
+      "name": "Dataset & Benchmark",
+      "enabled": true,
+      "collections": [
+        "12_Dataset & Benchmark"
+      ],
+      "methods": [
+        "driving dataset",
+        "driving datasets",
+        "new dataset",
+        "large-scale dataset",
+        "dataset for autonomous driving",
+        "driving benchmark",
+        "driving benchmarks",
+        "benchmark for autonomous driving",
+        "new benchmark",
+        "benchmark suite",
+        "benchmarking autonomous driving",
+        "benchmark dataset",
+        "scenario dataset",
+        "open dataset"
       ],
       "exclude": [],
       "seeds": [],
@@ -228,7 +368,13 @@
         "driving scenario generation",
         "traffic scenario generation",
         "sim-to-real",
-        "CARLA"
+        "CARLA",
+        "closed-loop evaluation",
+        "driving environment simulation",
+        "scenario-based testing",
+        "virtual testing",
+        "traffic simulation",
+        "log replay"
       ],
       "exclude": [],
       "seeds": [],

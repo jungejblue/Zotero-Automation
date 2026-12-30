@@ -2,13 +2,13 @@
 
 Zotero 10에서 관심 주제의 새 arXiv 논문을 매주 찾아 개인 라이브러리에 등록하는 플러그인입니다. Zotero 안에서 검색 조건, 수집 일정, 등록 편수를 관리합니다. **Zotero API 키나 별도 서버가 필요하지 않습니다.**
 
-**v1.1.0**부터 설정 화면에서 관심 주제를 추가하고 이름과 검색 조건을 수정하거나 주제를 삭제할 수 있습니다. 개인 설정을 바꿀 때마다 XPI를 다시 만들 필요가 없습니다.
+**v1.1.1**의 기본 관심 주제 14개는 `01_Topics` 아래의 컬렉션과 하나씩 연결됩니다. 설정 화면에서 주제와 검색 표현을 바꾸면 다음 선정에 반영됩니다.
 
 [최신 GitHub Release](https://github.com/jungejblue/Zotero-Automation/releases/latest) · [화면을 보며 따라 하는 사용 설명서](docs/USER_GUIDE.md) · [빌드와 배포 방법](docs/development.md)
 
 ## 설치와 첫 실행
 
-1. [GitHub Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에서 `weekly-papers-1.1.0.xpi`를 받습니다. 사용 설명서와 화면 예시가 필요하면 `weekly-papers-1.1.0-ko.zip`을 받아 한 번만 풉니다. 그 안의 XPI는 그대로 둡니다.
+1. [GitHub Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에서 `weekly-papers-1.1.1.xpi`를 받습니다. 사용 설명서와 화면 예시가 필요하면 `weekly-papers-1.1.1-ko.zip`을 받아 한 번만 풉니다. 그 안의 XPI는 그대로 둡니다.
 2. Zotero에서 **도구 → 플러그인**을 엽니다. 톱니바퀴 메뉴의 **Install Plugin From File…**에서 XPI 파일을 선택하고 설치합니다.
 3. 내 라이브러리 최상위에 `00_Inbox` 컬렉션이 있는지 확인합니다. 다른 컬렉션에 저장하려면 **도구 → Weekly Papers…**에서 등록 컬렉션을 바꾸고 아래의 **설정 저장**을 누릅니다.
 4. **미리보기**를 누르면 라이브러리에 항목을 추가하지 않고 후보와 주제별 보유량을 확인할 수 있습니다. **이번 주 등록**을 누르면 실제로 저장됩니다. 15분 안에 등록하면 같은 검색 후보를 재사용하고, 저장 직전 라이브러리 상태로 중복과 주제별 순위를 다시 확인합니다.
@@ -46,18 +46,24 @@ Zotero 10에서 관심 주제의 새 arXiv 논문을 매주 찾아 개인 라이
 
 선택한 주제는 한 개 이상이어야 합니다. **공통 검색 조건**의 기본 응용 분야는 자율주행입니다. 다른 분야를 추가한다면 응용 분야와 arXiv 분야 코드도 확인하세요. [새 주제 추가 예시](docs/USER_GUIDE.md#5단계-관심-주제와-검색어-바꾸기)
 
-| 주제 | 기본 집계 컬렉션 (`01_Topics` 아래) |
-| --- | --- |
-| End-to-End Driving | `00_End-to-End Driving` |
-| Perception | `01_Perception` |
-| Planning | `05_Planning` |
-| Control | `06_Control` |
-| Localization | `03_Localization & Mapping` |
-| Sensor Fusion | `02_Sensor Fusion` |
-| VLA | `10_VLM & VLA` |
-| VLM | `10_VLM & VLA` |
-| World Model | `09_World Model` |
-| Simulation | `13_Simulation` |
+| 관심 주제 | 집계 컬렉션 (`01_Topics` 아래) | 검색 표현 예시 |
+| --- | --- | --- |
+| End-to-End Driving | `00_End-to-End Driving` | end-to-end, closed-loop driving |
+| Perception | `01_Perception` | 3D object detection, semantic occupancy |
+| Sensor Fusion | `02_Sensor Fusion` | sensor fusion, camera LiDAR fusion |
+| Localization & Mapping | `03_Localization & Mapping` | SLAM, HD map construction |
+| Prediction | `04_Prediction` | trajectory prediction, motion forecasting |
+| Planning | `05_Planning` | motion planning, trajectory optimization |
+| Control | `06_Control` | model predictive control, path tracking |
+| Imitation Learning | `07_Imitation Learning` | behavior cloning, DAgger |
+| Transformer | `08_Transformer` | transformer, deformable attention |
+| World Model | `09_World Model` | world model, driving video generation |
+| VLM & VLA | `10_VLM & VLA` | vision-language model, vision-language-action |
+| Deep Learning | `11_Deep Learning` | deep learning, self-supervised learning |
+| Dataset & Benchmark | `12_Dataset & Benchmark` | driving dataset, benchmark suite |
+| Simulation | `13_Simulation` | driving scenario generation, CARLA |
+
+v1.1.0의 기본 주제 10개를 그대로 사용했다면 업데이트할 때 새 목록을 적용합니다. 직접 편집한 목록은 보존합니다. 새 목록으로 교체하려면 **관심 주제 → 기본 주제 불러오기 → 설정 저장**을 누르세요. 이때 개인 주제와 주제별 설정은 교체되고 일정, 등록 위치, 주제 상위 컬렉션, 공통 검색 조건은 유지됩니다.
 
 주제별 컬렉션은 보유량 집계에 사용합니다. 새 논문은 등록 컬렉션에만 넣습니다. 기존 컬렉션을 사용하려면 상위 컬렉션과 상대 경로를 맞추세요. 예를 들어 상위 컬렉션이 `Research`이고 그 아래 `Driving/Control`이 있다면 하위 컬렉션에 `Driving/Control`을 입력합니다. 집계 컬렉션을 비워 두면 수집 이력 중 아직 분류 전인 항목만 셉니다.
 

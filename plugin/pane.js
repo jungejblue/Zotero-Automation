@@ -2,6 +2,7 @@
 var PaperPane = (() => {
   "use strict";
   const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+  const legacyNames = {vlm: "VLM", vla: "VLA", localization: "Localization"};
   const status = {preview: "등록 예정", planned: "등록 대기", pdf: "PDF 미완료", done: "등록 완료", skipped: "건너뜀"};
   const split = input => [...new Set(input.split(/[,\n]/).map(x => x.trim()).filter(Boolean))];
 
@@ -111,7 +112,7 @@ var PaperPane = (() => {
       el("result").hidden = !batch;
       if (!batch) return;
       // Version 1.0 runs only stored IDs for the original built-in topics.
-      const name = id => batch.topicNames?.[id] || defaults.topics.find(t => t.id === id)?.name
+      const name = id => batch.topicNames?.[id] || legacyNames[id] || defaults.topics.find(t => t.id === id)?.name
         || cfg.topics.find(t => t.id === id)?.name || id;
       const stats = batch.stats;
       el("counts").textContent = "후보 " + stats.found + "편  ·  중복 " + stats.duplicates
@@ -178,6 +179,7 @@ var PaperPane = (() => {
       el("save").disabled = busy || !dirty;
       el("discard").hidden = !dirty;
       el("reset").disabled = busy;
+      el("reset-topics").disabled = busy;
       el("week").disabled = busy;
     }
 
@@ -255,6 +257,12 @@ var PaperPane = (() => {
       el("feedback").classList.remove("wp-error");
       el("feedback").textContent = "변경 사항을 취소했습니다.";
       refresh();
+    });
+    el("reset-topics").addEventListener("click", () => {
+      draft.topics = JSON.parse(JSON.stringify(session.snapshot().defaults.topics));
+      renderTopics();
+      markDirty();
+      el("feedback").textContent = "저장하면 기존 주제 목록과 주제별 설정이 교체됩니다.";
     });
     el("reset").addEventListener("click", () => { fill(session.snapshot().defaults); markDirty(); });
     el("preview").addEventListener("click", () => session.run("preview"));

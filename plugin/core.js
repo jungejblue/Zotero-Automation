@@ -173,9 +173,13 @@ var PaperCore = (() => {
         groups.get(path).push(t);
       }
     }
+    // Before v1.1.1, a single item could be assigned both IDs. Keep the saved
+    // batches intact and only translate IDs when the merged topic is present.
+    const currentID = id => (id === "vlm" || id === "vla") && Object.hasOwn(pending, "vlm_vla")
+      && !Object.hasOwn(pending, id) ? "vlm_vla" : id;
     for (const row of rows) {
       if (row.deleted || !paperTypes.has(row.type)) continue;
-      const previous = history[row.key] || [];
+      const previous = new Set((history[row.key] || []).map(currentID));
       if (row.paths.some(p => p.startsWith(cfg.root + "/"))) {
         const matches = new Set();
         for (const path of row.paths) {
@@ -185,12 +189,12 @@ var PaperCore = (() => {
           else {
             const text = padded(row.title) + padded(row.abstract);
             const found = group.filter(t => hits(text, t.methods).size);
-            for (const t of found.length ? found : group.filter(t => previous.includes(t.id))) matches.add(t.id);
+            for (const t of found.length ? found : group.filter(t => previous.has(t.id))) matches.add(t.id);
           }
         }
         for (const id of matches) classified[id]++;
       } else if (row.paths.includes(cfg.inbox)) {
-        for (const id of new Set(previous)) if (Object.hasOwn(pending, id)) pending[id]++;
+        for (const id of previous) if (Object.hasOwn(pending, id)) pending[id]++;
       }
     }
     return { classified, pending };

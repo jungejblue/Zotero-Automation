@@ -1,4 +1,4 @@
-# Weekly Papers v1.1.0 개발 및 동작
+# Weekly Papers v1.1.1 개발 및 동작
 
 ## 구성
 
@@ -41,17 +41,17 @@ make package PYTHON=.venv/bin/python
 
 ## GitHub Releases로 배포하기
 
-1. [manifest.json](../plugin/manifest.json)의 `version`을 정하고 기존 플러그인 ID를 유지합니다. 태그에만 `v`를 붙입니다. 예를 들어 버전이 `1.1.0`이면 태그는 `v1.1.0`입니다.
+1. [manifest.json](../plugin/manifest.json)의 `version`을 정하고 기존 플러그인 ID를 유지합니다. 태그에만 `v`를 붙입니다. 예를 들어 버전이 `1.1.1`이면 태그는 `v1.1.1`입니다.
 2. README와 사용 설명서의 버전, 설치 파일명, 변경된 화면을 갱신합니다. 아래 [배포 전 확인](#배포-전-확인)을 마치고 소스, 문서, 빌드 스크립트와 워크플로를 함께 커밋합니다. 기존에 추적하던 `dist/` 파일을 제거하는 변경도 첫 전환 커밋에 포함합니다.
 3. 배포할 커밋에서 다음 명령을 실행합니다. 이미 사용한 태그는 그대로 두고 다음 배포에는 새 버전을 사용합니다.
 
 ```sh
 git push origin main
-git tag -a v1.1.0 -m "Weekly Papers v1.1.0"
-git push origin v1.1.0
+git tag -a v1.1.1 -m "Weekly Papers v1.1.1"
+git push origin tag v1.1.1
 ```
 
-4. GitHub의 **Actions → Release Weekly Papers**에서 `build`와 `publish` 결과를 확인합니다. [Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에 `weekly-papers-1.1.0.xpi`와 `weekly-papers-1.1.0-ko.zip`이 모두 있는지 확인합니다.
+4. GitHub의 **Actions → Release Weekly Papers**에서 `build`와 `publish` 결과를 확인합니다. [Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에 `weekly-papers-1.1.1.xpi`와 `weekly-papers-1.1.1-ko.zip`이 모두 있는지 확인합니다.
 
 일반 브랜치 푸시로는 배포가 시작되지 않습니다. [태그 필터](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore)에 맞는 태그를 푸시하면 워크플로가 태그와 플러그인 버전을 대조합니다. 일치하지 않거나 테스트·패키징이 실패하면 게시 단계가 실행되지 않습니다.
 
@@ -63,7 +63,11 @@ git push origin v1.1.0
 
 새 주제는 이름과 독립적인 `topic_` 접두사와 UUID로 식별합니다. 이름 변경 시 ID를 유지해 Inbox에서 분류를 기다리는 기존 논문을 계속 셉니다. 삭제 후 같은 이름으로 다시 만들면 새 ID를 부여합니다. 기존 항목, 컬렉션과 확정한 회차는 수정하지 않습니다.
 
-v1.1.0부터 회차별 `topicNames`에 선정 당시의 주제 이름을 기록합니다. 이전 형식의 회차에는 기본 주제명, 현재 주제명, ID 순으로 표시할 값을 찾습니다. 설정을 저장하면 미리보기 캐시는 비우며, 이미 확정한 회차의 재시도는 원래 선정 목록을 사용합니다.
+v1.1.0부터 회차별 `topicNames`에 선정 당시의 주제 이름을 기록합니다. 이전 형식의 회차에는 당시의 기본 주제명, 현재 주제명, ID 순으로 표시할 값을 찾습니다. 설정을 저장하면 미리보기 캐시는 비우며, 이미 확정한 회차의 재시도는 원래 선정 목록을 사용합니다.
+
+v1.1.1의 기본 주제 14개는 `01_Topics`의 각 하위 컬렉션과 하나씩 연결됩니다. 시작할 때 v1.1.0의 기본 주제 배열을 직렬화한 값과 저장된 배열의 체크섬을 비교합니다. 일치할 때만 주제 배열을 교체하며, 일정과 등록 위치, 공통 조건 및 예약 기준 시각은 유지합니다. 직접 편집한 목록에는 **기본 주제 불러오기 → 설정 저장**으로 적용할 수 있습니다.
+
+기본 목록에서 `localization`은 ID를 유지하고 매핑 관련 표현을 추가했습니다. `vlm`과 `vla`는 `vlm_vla`로 통합했습니다. 새 목록으로 분류 대기 항목을 셀 때 이전의 두 ID가 같은 논문에 있으면 한 편으로 집계합니다. 사용자가 두 주제를 분리해 둔 설정과 과거 회차의 원본은 유지됩니다.
 
 ## 검색과 선정
 
@@ -88,6 +92,6 @@ v1.1.0부터 회차별 `topicNames`에 선정 당시의 주제 이름을 기록�
 
 ## 배포 전 확인
 
-기존 버전에 저장한 주제와 일정이 업데이트 후 유지되는지 확인합니다. 새 주제를 추가하고 다른 주제를 편집한 뒤 저장과 재시작을 시험합니다. 이름 중복, 빈 검색 표현, 마지막 주제 삭제, 삭제 취소, 과거 회차의 이름 표시도 확인합니다.
+기존 기본 목록은 새 주제로 바뀌고 사용자 편집 목록과 일정은 업데이트 후 유지되는지 확인합니다. 새 주제를 추가하고 다른 주제를 편집한 뒤 저장과 재시작을 시험합니다. 이름 중복, 빈 검색 표현, 마지막 주제 삭제, 삭제 취소, 과거 회차의 이름 표시도 확인합니다.
 
 깨끗한 Zotero 테스트 프로필에서 XPI를 설치하고, 테스트용 등록 컬렉션을 준비합니다. 도구 메뉴가 열리는지, 서울 시간 예약이 맞는지, 미리보기에서 항목이 생기지 않는지 확인합니다. 등록 후에는 태그, PDF 부모 관계, 같은 주 재실행, 재시도, 앱 재시작 후의 기록을 확인합니다. 실제 검색 서버의 응답 상태와 Zotero 파일 동기화는 별도로 확인합니다.

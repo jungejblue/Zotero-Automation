@@ -55,6 +55,7 @@
       <html:h2>관심 주제</html:h2>
       <html:div class="wp-actions">
         <html:span id="wp-active" class="wp-muted"></html:span>
+        <html:button type="button" id="wp-reset-topics" title="주제 목록과 주제별 검색 조건만 기본값으로 바꿉니다.">기본 주제 불러오기</html:button>
         <html:button type="button" id="wp-add-topic">＋ 주제 추가</html:button>
       </html:div>
     </html:div>
@@ -72,7 +73,7 @@
         </html:div>
       </html:div>
       <html:div class="wp-grid">
-        <html:label>주제 이름<html:input id="wp-name" type="text" required="required" placeholder="예) Prediction"/></html:label>
+        <html:label>주제 이름<html:input id="wp-name" type="text" required="required" placeholder="예) Driving Safety"/></html:label>
         <html:label>집계할 하위 컬렉션<html:input id="wp-collections" type="text" placeholder="선택 사항"/></html:label>
       </html:div>
       <html:label>검색 표현 (쉼표 또는 줄바꿈으로 구분)<html:textarea rows="3" id="wp-methods"></html:textarea></html:label>

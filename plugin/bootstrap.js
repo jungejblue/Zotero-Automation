@@ -55,6 +55,11 @@ function network(session) {
 function createSession(defaults) {
   const raw = Zotero.Prefs.get(PREF);
   const initial = raw ? JSON.parse(raw) : {cfg: defaults, since: Date.now()};
+  // Fingerprint of JSON.stringify(defaults.topics) from v1.1.0. Only replace an
+  // untouched list. A changed checkbox, term, seed or path is a user preference.
+  const upgradeTopics = raw && initial.cfg.topics?.length === 10 &&
+    Zotero.Utilities.Internal.sha1?.(JSON.stringify(initial.cfg.topics)) === "3cfba1ed0401477fcf27e620977ff8c05fb1de04";
+  if (upgradeTopics) initial.cfg.topics = defaults.topics;
   const file = PathUtils.join(PathUtils.profileDir, "weekly-papers.json");
   let cfg = PaperCore.validate(initial.cfg);
   let since = initial.since;
@@ -63,7 +68,7 @@ function createSession(defaults) {
   let lastReport;
   const listeners = new Set();
   let message = "", error = "", busy = false;
-  if (!raw) Zotero.Prefs.set(PREF, JSON.stringify(initial));
+  if (!raw || upgradeTopics) Zotero.Prefs.set(PREF, JSON.stringify(initial));
 
   function refresh() {
     for (const fn of listeners) {

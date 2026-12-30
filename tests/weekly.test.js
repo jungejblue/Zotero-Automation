@@ -26,7 +26,12 @@ const data = () => [
   paper(7, "3D object detection for crowded roadways"),
   paper(8, "Traffic simulation in rain"),
   paper(9, "Vehicle control with steering constraints"),
-  paper(10, "Robust SLAM in tunnels")
+  paper(10, "Robust SLAM in tunnels"),
+  paper(11, "Motion forecasting in dense traffic"),
+  paper(12, "Imitation learning from expert demonstrations"),
+  paper(13, "Spatiotemporal transformers for multi-camera images"),
+  paper(14, "Self-supervised learning of road features"),
+  paper(15, "A new benchmark for urban intersections")
 ];
 
 test("schedule respects Korea time and the local calendar year", () => {
@@ -51,17 +56,34 @@ test("no retroactive import on install, then one catch-up, with bounded retries"
   assert.equal(engine.due(cfg, state, 0, now + core.DAY), null);
 });
 
+test("default topics follow the numbered collection paths one-to-one", () => {
+  const cfg = core.validate(config());
+  const names = ["End-to-End Driving", "Perception", "Sensor Fusion", "Localization & Mapping",
+    "Prediction", "Planning", "Control", "Imitation Learning", "Transformer", "World Model",
+    "VLM & VLA", "Deep Learning", "Dataset & Benchmark", "Simulation"];
+  assert.equal(cfg.root, "01_Topics");
+  assert.deepEqual(cfg.topics.map(t => t.name), names);
+  cfg.topics.forEach((topic, i) => {
+    assert.equal(topic.enabled, true);
+    assert.deepEqual(topic.collections, [String(i).padStart(2, "0") + "_" + names[i]]);
+    const query = discovery.query(cfg, topic, now - core.DAY, now);
+    for (const method of topic.methods) assert.ok(query.includes('ti:"' + method + '"'));
+  });
+});
+
 test("each default topic can be found by its own methods and the shared domain", () => {
   const cfg = core.validate(config());
   const results = data().map(p => Object.keys(core.scores(p, cfg)));
-  assert.equal(new Set(results.flat()).size, 10);
-  assert.deepEqual(results[1], ["vla"]);
-  assert.deepEqual(results[2], ["vlm"]);
-  assert.deepEqual(Object.keys(core.scores(paper(1, "Vision-Language-Action policies"), cfg)), ["vla"]);
+  assert.deepEqual(results, ["end_to_end_driving", "vlm_vla", "vlm_vla", "sensor_fusion", "planning",
+    "driving_world_model", "perception", "simulation", "control", "localization", "prediction",
+    "imitation_learning", "transformer", "deep_learning", "dataset_benchmark"].map(id => [id]));
+  assert.deepEqual(Object.keys(core.scores(paper(1, "VLM and Vision-Language-Action policies"), cfg)), ["vlm_vla"]);
+  assert.deepEqual(Object.keys(core.scores(paper(1, "Online HD map construction"), cfg)), ["localization"]);
+  assert.deepEqual(Object.keys(core.scores(paper(1, "A model evaluated on the existing dataset"), cfg)), []);
   assert.deepEqual(Object.keys(core.scores(paper(1, "World models", "Astronomy"), cfg)), []);
   cfg.exclude.push("survey");
   assert.deepEqual(Object.keys(core.scores(paper(1, "A VLA survey"), cfg)), []);
-  cfg.topics.find(t => t.id === "vla").enabled = false;
+  cfg.topics.find(t => t.id === "vlm_vla").enabled = false;
   assert.deepEqual(Object.keys(core.scores(data()[1], cfg)), []);
 });
 
@@ -74,16 +96,16 @@ test("reject bad preferences before connecting to any service", () => {
 
 test("custom topics require distinct names, stable IDs and search expressions when enabled", () => {
   const cfg = config();
-  const topic = {id: "topic_123abc", name: "경로 예측", enabled: true,
-    methods: ["trajectory prediction"], collections: [], exclude: [], seeds: [], negative: []};
+  const topic = {id: "topic_123abc", name: "주행 안전", enabled: true,
+    methods: ["safety assessment"], collections: [], exclude: [], seeds: [], negative: []};
   const check = changes => core.validate({...cfg, topics: [...cfg.topics, {...topic, ...changes}]});
-  for (const name of ["", "    ", "  PLANning ", "World   Model", "ＶＬＭ"]) {
+  for (const name of ["", "    ", "  PLANning ", "World   Model", "ＶＬＭ & ＶＬＡ"]) {
     assert.throws(() => check({name}), {topicID: topic.id, field: "name"});
   }
   assert.throws(() => check({id: "planning"}), /ID/);
   assert.throws(() => check({id: "bad-id"}), /ID/);
   assert.throws(() => check({methods: []}), {topicID: topic.id, field: "methods"});
-  const p = paper(40, "Trajectory prediction for autonomous driving");
+  const p = paper(40, "Safety assessment for autonomous driving");
   assert.deepEqual(Object.keys(core.scores(p, check({}))), [topic.id]);
   assert.deepEqual(Object.keys(core.scores(p, check({enabled: false, methods: []}))), []);
   assert.throws(() => core.validate({...cfg, topics: [{...topic, enabled: false}]}), /한 개 이상/);
@@ -110,8 +132,24 @@ test("version, URL, DOI, normalized titles and near titles with shared author", 
   assert.equal(new core.Index([{title: p.title + "s", authors: ["Other Author"]}]).duplicate(p), false);
 });
 
+test("merged VLM and VLA counts deduplicate old inbox entries without changing history", () => {
+  const cfg = config();
+  const rows = ["A", "B", "C", "D", "E"].map(key => ({key, type: "preprint", paths: [cfg.inbox]}));
+  rows[4].paths.push("01_Topics/10_VLM & VLA");
+  const history = {A: ["vlm"], B: ["vla"], C: ["vlm", "vla"], D: ["vlm_vla"], E: ["vla", "vlm"]};
+  const counts = core.holdings(cfg, rows, history);
+  assert.equal(counts.pending.vlm_vla, 4);
+  assert.equal(counts.classified.vlm_vla, 1);
+  assert.deepEqual(history.C, ["vlm", "vla"]);
+});
+
 test("shared collections, actual classification, trash and inbox history", () => {
   const cfg = config();
+  // A customized profile may retain the two separate topics from v1.1.0.
+  const sharedTopic = cfg.topics.find(t => t.id === "vlm_vla");
+  cfg.topics = cfg.topics.filter(t => t !== sharedTopic);
+  cfg.topics.push({...sharedTopic, id: "vlm", name: "VLM", methods: ["VLM"]},
+    {...sharedTopic, id: "vla", name: "VLA", methods: ["VLA", "vision-language-action"]});
   const row = (key, title, ...paths) => ({key, type: "preprint", title, paths});
   const shared = "01_Topics/10_VLM & VLA";
   const rows = [
@@ -136,7 +174,7 @@ test("prefer underrepresented topics and increment all matches before the next p
   cfg.limit = 2;
   const counts = core.holdings(cfg, [], {});
   counts.classified.end_to_end_driving = 40;
-  const list = [data()[0], paper(20, "Autonomous driving with VLA and VLM"), data()[1], data()[4]];
+  const list = [data()[0], paper(20, "Autonomous driving with VLA and sensor fusion"), data()[1], data()[4]];
   const result = core.select(cfg, list, [], counts);
   assert.equal(result.choices.length, 2);
   assert.equal(result.choices[0].topics.length, 2);
@@ -180,7 +218,7 @@ function fixture() {
 
 test("rename preserves inbox counts and deletion keeps past names and duplicate protection", async () => {
   const f = fixture();
-  const custom = {...f.cfg.topics[2], id: "topic_abc", name: "경로 계획"};
+  const custom = {...f.cfg.topics.find(t => t.id === "planning"), id: "topic_abc", name: "경로 계획"};
   f.cfg.topics = [custom];
   const first = await f.run("apply");
   assert.equal(first.slots[0].primary, custom.id);
