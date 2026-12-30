@@ -111,6 +111,49 @@ test("custom topics require distinct names, stable IDs and search expressions wh
   assert.throws(() => core.validate({...cfg, topics: [{...topic, enabled: false}]}), /한 개 이상/);
 });
 
+test("all default topics search the same twelve arXiv categories with OR", () => {
+  const cfg = core.validate(config());
+  const categories = ["cs.CV", "cs.RO", "cs.AI", "cs.LG", "eess.SY", "eess.IV", "eess.SP",
+    "cs.CL", "cs.MA", "cs.GR", "stat.ML", "cs.NE"];
+  assert.deepEqual(cfg.categories, categories);
+  const filter = "(" + categories.map(code => "cat:" + code).join(" OR ") + ") AND ";
+  for (const topic of cfg.topics) {
+    assert.ok(discovery.query(cfg, topic, now - core.DAY, now).startsWith(filter), topic.name);
+  }
+});
+
+test("upgrade only the unmodified four-category list, once per profile", () => {
+  const old = ["cs.CV", "cs.RO", "cs.AI", "cs.LG"];
+  const saved = {...config(), categories: old, limit: 3, time: "08:15", inbox: "Research/Inbox"};
+  saved.topics[0].methods = ["custom driving policy"];
+  let raw;
+  const sandbox = vm.createContext({
+    PaperCore: core, PaperRunner: engine, PaperLibrary: {},
+    PathUtils: {profileDir: "/test-profile", join: path.join},
+    Zotero: {Prefs: {get: () => raw, set: (_, value) => { raw = value; }}}
+  });
+  vm.runInContext(source("bootstrap.js"), sandbox);
+  const open = () => sandbox.createSession(config());
+  open();
+  assert.deepEqual(JSON.parse(raw).cfg, config());
+
+  raw = JSON.stringify({cfg: saved, since: now});
+  const session = open();
+  assert.deepEqual(JSON.parse(raw).cfg, {...saved, categories: config().categories});
+  assert.equal(JSON.parse(raw).since, now);
+  session.configure(saved);
+  open();
+  assert.deepEqual(JSON.parse(raw).cfg, saved);
+
+  for (const categories of [["cs.RO", "eess.SY"], [...old, "cs.CL"], [...old].reverse()]) {
+    const custom = {...saved, categories};
+    raw = JSON.stringify({cfg: custom, since: now});
+    open();
+    assert.deepEqual(JSON.parse(raw).cfg, custom);
+    assert.equal(JSON.parse(raw).since, now);
+  }
+});
+
 test("arXiv query combines date, categories, application and method phrases", () => {
   const cfg = config();
   const q = discovery.query(cfg, cfg.topics[0], now - core.DAY * 7, now);

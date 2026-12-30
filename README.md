@@ -2,13 +2,13 @@
 
 Zotero 10에서 관심 주제의 새 arXiv 논문을 매주 찾아 개인 라이브러리에 등록하는 플러그인입니다. Zotero 안에서 검색 조건, 수집 일정, 등록 편수를 관리합니다. **Zotero API 키나 별도 서버가 필요하지 않습니다.**
 
-**v1.1.1**의 기본 관심 주제 14개는 `01_Topics` 아래의 컬렉션과 하나씩 연결됩니다. 설정 화면에서 주제와 검색 표현을 바꾸면 다음 선정에 반영됩니다.
+**v1.1.2**는 자율주행 관련 관심 주제 14개를 arXiv 12개 분야에서 검색합니다. 각 주제는 `01_Topics` 아래의 컬렉션과 하나씩 연결됩니다.
 
 [최신 GitHub Release](https://github.com/jungejblue/Zotero-Automation/releases/latest) · [화면을 보며 따라 하는 사용 설명서](docs/USER_GUIDE.md) · [빌드와 배포 방법](docs/development.md)
 
 ## 설치와 첫 실행
 
-1. [GitHub Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에서 `weekly-papers-1.1.1.xpi`를 받습니다. 사용 설명서와 화면 예시가 필요하면 `weekly-papers-1.1.1-ko.zip`을 받아 한 번만 풉니다. 그 안의 XPI는 그대로 둡니다.
+1. [GitHub Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에서 `weekly-papers-1.1.2.xpi`를 받습니다. 사용 설명서와 화면 예시가 필요하면 `weekly-papers-1.1.2-ko.zip`을 받아 한 번만 풉니다. 그 안의 XPI는 그대로 둡니다.
 2. Zotero에서 **도구 → 플러그인**을 엽니다. 톱니바퀴 메뉴의 **Install Plugin From File…**에서 XPI 파일을 선택하고 설치합니다.
 3. 내 라이브러리 최상위에 `00_Inbox` 컬렉션이 있는지 확인합니다. 다른 컬렉션에 저장하려면 **도구 → Weekly Papers…**에서 등록 컬렉션을 바꾸고 아래의 **설정 저장**을 누릅니다.
 4. **미리보기**를 누르면 라이브러리에 항목을 추가하지 않고 후보와 주제별 보유량을 확인할 수 있습니다. **이번 주 등록**을 누르면 실제로 저장됩니다. 15분 안에 등록하면 같은 검색 후보를 재사용하고, 저장 직전 라이브러리 상태로 중복과 주제별 순위를 다시 확인합니다.
@@ -27,7 +27,9 @@ Zotero 10에서 관심 주제의 새 arXiv 논문을 매주 찾아 개인 라이
 | 항목 | 프리프린트, `To Read` 태그, arXiv 링크, 원문 PDF |
 | 첫 검색 범위 | 최근 7일 |
 | 다음 검색 범위 | 마지막 선정 시각 2일 전부터 현재까지 |
-| 검색 분야 | cs.CV, cs.RO, cs.AI, cs.LG |
+| arXiv 검색 분야 | cs.CV, cs.RO, cs.AI, cs.LG, eess.SY, eess.IV, eess.SP, cs.CL, cs.MA, cs.GR, stat.ML, cs.NE |
+
+이전 버전의 기본 분야 코드 4개를 그대로 사용했다면 업데이트 시 12개로 확장됩니다. 직접 편집한 목록은 유지됩니다. **공통 검색 조건 → arXiv 분야 코드**에서 목록을 바꾸고 **설정 저장**을 누르면 선택한 모든 주제에 적용됩니다.
 
 설치 후 첫 예약 시각부터 자동 수집이 시작됩니다. Zotero가 닫혀 있거나 PC가 꺼져 있었다면 다음 시작 시 가장 최근에 놓친 회차를 처리합니다. 여러 주를 놓쳐도 한 회차 분량만 추가합니다. 수집을 일시 중지하려면 **자동 실행**을 해제한 뒤 **설정 저장**을 누릅니다.
 

@@ -52,14 +52,25 @@ function network(session) {
   };
 }
 
+function savePreferences(cfg, since) {
+  // Version the preferences so a later choice of the old four codes persists.
+  Zotero.Prefs.set(PREF, JSON.stringify({version: 1, cfg, since}));
+}
+
 function createSession(defaults) {
   const raw = Zotero.Prefs.get(PREF);
   const initial = raw ? JSON.parse(raw) : {cfg: defaults, since: Date.now()};
-  // Fingerprint of JSON.stringify(defaults.topics) from v1.1.0. Only replace an
-  // untouched list. A changed checkbox, term, seed or path is a user preference.
-  const upgradeTopics = raw && initial.cfg.topics?.length === 10 &&
-    Zotero.Utilities.Internal.sha1?.(JSON.stringify(initial.cfg.topics)) === "3cfba1ed0401477fcf27e620977ff8c05fb1de04";
-  if (upgradeTopics) initial.cfg.topics = defaults.topics;
+  if (raw && initial.version == null) {
+    // Only replace the untouched v1.1.0 topic list. Keep user edits to any field.
+    if (initial.cfg.topics?.length === 10 &&
+        Zotero.Utilities.Internal.sha1?.(JSON.stringify(initial.cfg.topics)) === "3cfba1ed0401477fcf27e620977ff8c05fb1de04") {
+      initial.cfg.topics = defaults.topics;
+    }
+    const oldCategories = ["cs.CV", "cs.RO", "cs.AI", "cs.LG"];
+    if (JSON.stringify(initial.cfg.categories) === JSON.stringify(oldCategories)) {
+      initial.cfg.categories = defaults.categories;
+    }
+  }
   const file = PathUtils.join(PathUtils.profileDir, "weekly-papers.json");
   let cfg = PaperCore.validate(initial.cfg);
   let since = initial.since;
@@ -68,7 +79,7 @@ function createSession(defaults) {
   let lastReport;
   const listeners = new Set();
   let message = "", error = "", busy = false;
-  if (!raw || upgradeTopics) Zotero.Prefs.set(PREF, JSON.stringify(initial));
+  if (initial.version == null) savePreferences(cfg, since);
 
   function refresh() {
     for (const fn of listeners) {
@@ -158,7 +169,7 @@ function createSession(defaults) {
       if (cfg.time !== updated.time || cfg.day !== updated.day || cfg.enabled !== updated.enabled) {
         since = Date.now();
       }
-      Zotero.Prefs.set(PREF, JSON.stringify({cfg: updated, since}));
+      savePreferences(updated, since);
       cfg = updated;
       checkAfter = 0;
       runner.preview = null;

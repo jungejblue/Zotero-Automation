@@ -1,4 +1,4 @@
-# Weekly Papers v1.1.1 개발 및 동작
+# Weekly Papers v1.1.2 개발 및 동작
 
 ## 구성
 
@@ -41,17 +41,17 @@ make package PYTHON=.venv/bin/python
 
 ## GitHub Releases로 배포하기
 
-1. [manifest.json](../plugin/manifest.json)의 `version`을 정하고 기존 플러그인 ID를 유지합니다. 태그에만 `v`를 붙입니다. 예를 들어 버전이 `1.1.1`이면 태그는 `v1.1.1`입니다.
+1. [manifest.json](../plugin/manifest.json)의 `version`을 정하고 기존 플러그인 ID를 유지합니다. 태그에만 `v`를 붙입니다. 예를 들어 버전이 `1.1.2`이면 태그는 `v1.1.2`입니다.
 2. README와 사용 설명서의 버전, 설치 파일명, 변경된 화면을 갱신합니다. 아래 [배포 전 확인](#배포-전-확인)을 마치고 소스, 문서, 빌드 스크립트와 워크플로를 함께 커밋합니다. 기존에 추적하던 `dist/` 파일을 제거하는 변경도 첫 전환 커밋에 포함합니다.
 3. 배포할 커밋에서 다음 명령을 실행합니다. 이미 사용한 태그는 그대로 두고 다음 배포에는 새 버전을 사용합니다.
 
 ```sh
 git push origin main
-git tag -a v1.1.1 -m "Weekly Papers v1.1.1"
-git push origin tag v1.1.1
+git tag -a v1.1.2 -m "Weekly Papers v1.1.2"
+git push origin tag v1.1.2
 ```
 
-4. GitHub의 **Actions → Release Weekly Papers**에서 `build`와 `publish` 결과를 확인합니다. [Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에 `weekly-papers-1.1.1.xpi`와 `weekly-papers-1.1.1-ko.zip`이 모두 있는지 확인합니다.
+4. GitHub의 **Actions → Release Weekly Papers**에서 `build`와 `publish` 결과를 확인합니다. [Releases](https://github.com/jungejblue/Zotero-Automation/releases)의 **Assets**에 `weekly-papers-1.1.2.xpi`와 `weekly-papers-1.1.2-ko.zip`이 모두 있는지 확인합니다.
 
 일반 브랜치 푸시로는 배포가 시작되지 않습니다. [태그 필터](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore)에 맞는 태그를 푸시하면 워크플로가 태그와 플러그인 버전을 대조합니다. 일치하지 않거나 테스트·패키징이 실패하면 게시 단계가 실행되지 않습니다.
 
@@ -71,6 +71,8 @@ v1.1.1의 기본 주제 14개는 `01_Topics`의 각 하위 컬렉션과 하나�
 
 ## 검색과 선정
 
+v1.1.2에서는 14개 기본 주제에 같은 12개 분야 코드를 적용합니다. 각 주제의 검색식에서 분야 코드는 `OR`로 묶습니다. 분야 수가 늘어나도 주제마다 페이지당 한 번씩 요청합니다.
+
 [arXiv API](https://info.arxiv.org/help/api/user-manual.html)에 주제별로 요청합니다. 분야 코드 중 하나를 만족하고 제목 또는 초록에 공통 응용 분야와 주제별 검색 표현이 각각 하나 이상 들어간 논문이 대상입니다. 로컬 비교에서는 대소문자와 구두점 차이를 무시합니다. 공통 제외어는 모든 주제에, 개별 제외어는 해당 주제에 적용합니다.
 
 한 페이지는 100건입니다. 기본 상한은 주제당 3페이지이며 상한에 걸리면 결과에 표시합니다. [arXiv 요청 간격 정책](https://info.arxiv.org/help/api/tou.html)에 따라 요청은 직렬화하고 시작 시각을 최소 3.1초 간격으로 둡니다. 기준 논문이 있으면 추천 결과에서도 arXiv ID를 확인하고 같은 기간과 로컬 검색 조건을 적용합니다. 추천 요청 실패는 경고로 남깁니다.
@@ -85,6 +87,7 @@ v1.1.1의 기본 주제 14개는 `01_Topics`의 각 하위 컬렉션과 하나�
 
 - 자동 실행 기준은 한국 표준시(UTC+9)입니다. Zotero UI가 준비된 후 10초 뒤 처음 확인하고, 이후 30초마다 확인합니다. 예약을 새로 켜거나 시각을 바꾸면 변경 시점 이후의 첫 예약부터 적용합니다.
 - 프로필 환경설정 `extensions.zotero.weeklyPapers.settings`에 설정을 저장합니다. 새 버전의 기본값을 적용하려면 화면에서 **기본값 불러오기**를 누른 다음 저장합니다.
+- v1.1.2부터 환경설정에 `version: 1`을 기록합니다. 버전 정보가 없는 기존 설정에서는 `categories`가 이전 기본 배열과 순서까지 일치할 때만 12개 분야로 확장합니다. 주제 목록은 별도로 비교하며 예약 기준 시각 `since`는 유지합니다. 새 설정을 저장한 뒤에는 시작할 때 이 변환을 반복하지 않습니다.
 - `weekly-papers.json`은 Zotero 프로필 폴더에 있습니다. 선정 결과, 주제, 항목 키, 단계, 오류를 보관합니다. 현재 데이터 폴더와 기록의 경로가 다르면 등록을 중단합니다. 프로필 폴더를 다른 사용자에게 전달하지 마세요.
 - 첫 저장 전에 선정한 논문과 생성할 키를 임시 파일을 거쳐 기록합니다. 저장 직후 종료되어도 같은 키에 일치하는 논문이 있으면 재사용합니다. 사용자 삭제나 변경으로 식별이 달라진 기존 항목은 건너뜁니다.
 - 원문은 `Zotero.Attachments.importFromURL`로 첨부합니다. 해당 논문에 PDF가 이미 있으면 추가하지 않습니다. 처리 완료 후 등록 이력에서 초록과 저자 목록을 제거합니다.

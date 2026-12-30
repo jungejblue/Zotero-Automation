@@ -13,7 +13,15 @@
     "cs.CV",
     "cs.RO",
     "cs.AI",
-    "cs.LG"
+    "cs.LG",
+    "eess.SY",
+    "eess.IV",
+    "eess.SP",
+    "cs.CL",
+    "cs.MA",
+    "cs.GR",
+    "stat.ML",
+    "cs.NE"
   ],
   "domain": [
     "autonomous driving",
