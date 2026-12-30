@@ -1,0 +1,92 @@
+<vbox id="weekly-papers" onload="Zotero.WeeklyPapers.mount(this)">
+  <html:div class="wp-overview">
+    <html:div class="wp-line">
+      <html:strong id="wp-next"></html:strong>
+      <html:span class="wp-kst">한국 시간</html:span>
+    </html:div>
+    <html:p id="wp-destination"></html:p>
+    <html:div class="wp-actions">
+      <html:button type="button" id="wp-preview">미리보기</html:button>
+      <html:button type="button" class="wp-primary" id="wp-apply">이번 주 등록</html:button>
+      <html:button type="button" id="wp-retry">미완료 재시도</html:button>
+    </html:div>
+    <html:div id="wp-status" role="status" aria-live="polite"></html:div>
+  </html:div>
+
+  <html:section id="wp-result" hidden="hidden">
+    <html:div class="wp-line">
+      <html:h2>선정 결과</html:h2>
+      <html:select id="wp-week" aria-label="주간 기록"></html:select>
+    </html:div>
+    <html:p id="wp-counts"></html:p>
+    <html:div id="wp-records"></html:div>
+    <html:div id="wp-warnings"></html:div>
+    <html:details>
+      <html:summary>주제별 보유량과 선정 편수</html:summary>
+      <html:table>
+        <html:thead>
+          <html:tr><html:th>주제</html:th><html:th>분류됨</html:th><html:th>분류 대기</html:th><html:th>선정</html:th></html:tr>
+        </html:thead>
+        <html:tbody id="wp-breakdown"></html:tbody>
+      </html:table>
+    </html:details>
+  </html:section>
+
+  <html:section>
+    <html:div class="wp-line">
+      <html:h2>주간 수집</html:h2>
+      <html:label><html:input type="checkbox" id="wp-enabled"/>자동 실행</html:label>
+    </html:div>
+    <html:div class="wp-grid wp-three">
+      <html:label>요일<html:select id="wp-day"></html:select></html:label>
+      <html:label>시각 (KST)<html:input id="wp-time" type="time" required="required"/></html:label>
+      <html:label>최대 편수<html:input type="number" min="1" max="30" id="wp-limit"/></html:label>
+    </html:div>
+    <html:p class="wp-muted">Zotero가 닫혀 있으면 다음 실행 때 가장 최근에 놓친 회차를 처리합니다.</html:p>
+    <html:div class="wp-grid">
+      <html:label>등록 컬렉션<html:input type="text" id="wp-inbox"/></html:label>
+      <html:label>상태 태그<html:input type="text" id="wp-tag"/></html:label>
+    </html:div>
+    <html:label><html:input type="checkbox" id="wp-pdf"/>원문 PDF 첨부</html:label>
+  </html:section>
+
+  <html:section>
+    <html:div class="wp-line">
+      <html:h2>관심 주제</html:h2>
+      <html:span id="wp-active" class="wp-muted"></html:span>
+    </html:div>
+    <html:div id="wp-topics" class="wp-grid"></html:div>
+    <html:details>
+      <html:summary>주제별 검색어와 집계 경로 편집</html:summary>
+      <html:div class="wp-grid">
+        <html:label>편집할 주제<html:select id="wp-topic"></html:select></html:label>
+        <html:label>주제 상위 컬렉션<html:input id="wp-root" type="text"/></html:label>
+      </html:div>
+      <html:label>집계할 하위 컬렉션<html:input id="wp-collections" type="text"/></html:label>
+      <html:label>검색 표현 (쉼표 또는 줄바꿈으로 구분)<html:textarea rows="3" id="wp-methods"></html:textarea></html:label>
+      <html:label>주제별 제외어<html:input type="text" id="wp-exclude-topic"/></html:label>
+      <html:details>
+        <html:summary>Semantic Scholar 추천 연동</html:summary>
+        <html:p class="wp-muted">기준 논문을 입력하면 해당 주제의 기준·제외 논문 ID를 Semantic Scholar에 전송합니다. 여러 ID는 쉼표로 구분합니다.</html:p>
+        <html:label>기준 논문 ID<html:input type="text" id="wp-seeds" placeholder="ArXiv:1234.56789"/></html:label>
+        <html:label>제외 논문 ID<html:input type="text" id="wp-negative"/></html:label>
+      </html:details>
+    </html:details>
+    <html:details>
+      <html:summary>공통 검색 조건</html:summary>
+      <html:label>arXiv 분야 코드<html:input type="text" id="wp-categories"/></html:label>
+      <html:label>응용 분야 (한 개 이상 일치)<html:textarea rows="3" id="wp-domain"></html:textarea></html:label>
+      <html:label>공통 제외어<html:input type="text" id="wp-exclude"/></html:label>
+      <html:div class="wp-grid wp-three">
+        <html:label>최초 검색 일수<html:input type="number" min="1" max="90" id="wp-lookback"/></html:label>
+        <html:label>중복 조회 일수<html:input type="number" min="0" max="14" id="wp-overlap"/></html:label>
+        <html:label>주제별 페이지 수<html:input type="number" min="1" max="10" id="wp-pages"/></html:label>
+      </html:div>
+    </html:details>
+  </html:section>
+  <html:div class="wp-footer">
+    <html:button type="button" id="wp-reset">기본값 불러오기</html:button>
+    <html:span id="wp-feedback" role="status"></html:span>
+    <html:button type="button" id="wp-save" class="wp-primary">설정 저장</html:button>
+  </html:div>
+</vbox>

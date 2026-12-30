@@ -1,0 +1,10 @@
+/.aws/
+/.codex/
+/.agents/
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.tmp
+*.sqlite*
+node_modules/

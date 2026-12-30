@@ -1,0 +1,238 @@
+{
+  "enabled": true,
+  "day": 1,
+  "time": "06:00",
+  "limit": 5,
+  "lookback": 7,
+  "overlap": 2,
+  "inbox": "00_Inbox",
+  "root": "01_Topics",
+  "tag": "To Read",
+  "pdf": true,
+  "categories": [
+    "cs.CV",
+    "cs.RO",
+    "cs.AI",
+    "cs.LG"
+  ],
+  "domain": [
+    "autonomous driving",
+    "autonomous vehicles",
+    "autonomous vehicle",
+    "self-driving",
+    "driving scene",
+    "driving policy",
+    "driving agent"
+  ],
+  "exclude": [],
+  "pages": 3,
+  "topics": [
+    {
+      "id": "end_to_end_driving",
+      "name": "End-to-End Driving",
+      "enabled": true,
+      "collections": [
+        "00_End-to-End Driving"
+      ],
+      "methods": [
+        "end-to-end",
+        "end to end",
+        "E2E",
+        "sensorimotor driving",
+        "closed-loop driving"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "perception",
+      "name": "Perception",
+      "enabled": true,
+      "collections": [
+        "01_Perception"
+      ],
+      "methods": [
+        "perception",
+        "3D object detection",
+        "multi-object tracking",
+        "semantic segmentation",
+        "occupancy prediction",
+        "semantic occupancy",
+        "lane detection",
+        "scene understanding"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "planning",
+      "name": "Planning",
+      "enabled": true,
+      "collections": [
+        "05_Planning"
+      ],
+      "methods": [
+        "planning",
+        "motion planning",
+        "trajectory planning",
+        "motion planner",
+        "trajectory planner",
+        "trajectory optimization",
+        "behavior planner",
+        "decision making"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "control",
+      "name": "Control",
+      "enabled": true,
+      "collections": [
+        "06_Control"
+      ],
+      "methods": [
+        "control",
+        "vehicle control",
+        "driving control",
+        "motion control",
+        "lateral control",
+        "longitudinal control",
+        "steering control",
+        "model predictive control",
+        "MPC",
+        "trajectory tracking",
+        "path tracking",
+        "end-to-end control"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "localization",
+      "name": "Localization",
+      "enabled": true,
+      "collections": [
+        "03_Localization & Mapping"
+      ],
+      "methods": [
+        "localization",
+        "localisation",
+        "SLAM",
+        "visual odometry",
+        "LiDAR odometry",
+        "ego pose estimation",
+        "map matching"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "sensor_fusion",
+      "name": "Sensor Fusion",
+      "enabled": true,
+      "collections": [
+        "02_Sensor Fusion"
+      ],
+      "methods": [
+        "sensor fusion",
+        "multi-sensor fusion",
+        "multisensor fusion",
+        "multimodal fusion",
+        "multi-modal fusion",
+        "camera LiDAR fusion",
+        "LiDAR camera fusion",
+        "radar camera fusion",
+        "camera radar fusion",
+        "cross-modal fusion"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "vla",
+      "name": "VLA",
+      "enabled": true,
+      "collections": [
+        "10_VLM & VLA"
+      ],
+      "methods": [
+        "VLA",
+        "VLAs",
+        "vision-language-action",
+        "vision language action"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "vlm",
+      "name": "VLM",
+      "enabled": true,
+      "collections": [
+        "10_VLM & VLA"
+      ],
+      "methods": [
+        "VLM",
+        "VLMs",
+        "vision-language model",
+        "vision-language models",
+        "vision language model",
+        "vision language models",
+        "vision-language reasoning",
+        "vision-language planning",
+        "multimodal large language model",
+        "multimodal large language models"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "driving_world_model",
+      "name": "World Model",
+      "enabled": true,
+      "collections": [
+        "09_World Model"
+      ],
+      "methods": [
+        "world model",
+        "world models",
+        "driving scene generation",
+        "driving video generation",
+        "future scene generation",
+        "scene forecasting"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    },
+    {
+      "id": "simulation",
+      "name": "Simulation",
+      "enabled": true,
+      "collections": [
+        "13_Simulation"
+      ],
+      "methods": [
+        "simulation",
+        "simulator",
+        "simulators",
+        "driving scenario generation",
+        "traffic scenario generation",
+        "sim-to-real",
+        "CARLA"
+      ],
+      "exclude": [],
+      "seeds": [],
+      "negative": []
+    }
+  ]
+}
