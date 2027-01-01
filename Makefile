@@ -4,7 +4,7 @@ VERSION := $(shell sed -n 's/.*"version": "\([^"]*\)".*/\1/p' plugin/manifest.js
 XPI := dist/$(NAME)-$(VERSION).xpi
 NODE ?= node
 PYTHON ?= python3
-FILES := manifest.json bootstrap.js defaults.json core.js discovery.js library.js runner.js pane.js pane.xhtml pane.css icon.svg
+FILES := manifest.json bootstrap.js defaults.json core.js ranking.js discovery.js library.js runner.js pane.js pane.xhtml pane.css icon.svg
 
 .PHONY: all build test check package
 all: build

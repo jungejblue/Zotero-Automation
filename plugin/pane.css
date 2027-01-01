@@ -36,7 +36,7 @@
   color: inherit; background: transparent; border: 1px solid var(--wp-border); border-radius: 5px;
 }
 #weekly-papers select { background-color: Canvas; color: CanvasText; }
-#weekly-papers #wp-week { width: auto; }
+#weekly-papers #wp-week { width: auto; max-width: 100%; }
 #weekly-papers input[type="checkbox"] { accent-color: var(--wp-accent); margin: 0 7px 0 0; vertical-align: middle; }
 #weekly-papers textarea { resize: vertical; }
 #weekly-papers :is(summary, button, select, input[type="checkbox"]) { cursor: pointer; }
@@ -72,9 +72,21 @@
 #weekly-papers #wp-status:not(:empty) { margin-top: 10px; }
 #weekly-papers :is(#wp-status, #wp-feedback, #wp-warnings, .wp-paper) { overflow-wrap: anywhere; }
 #weekly-papers .wp-error, #weekly-papers .wp-danger, #weekly-papers #wp-warnings { color: light-dark(#9c360d,#ffb798); }
-#weekly-papers .wp-paper { padding: 9px 0; border-top: 1px solid var(--wp-border); }
-#weekly-papers .wp-paper button { text-align: left; color: var(--wp-accent); font-weight: 550; border: none; padding: 0; min-height: 0; }
-#weekly-papers .wp-paper button:hover { box-shadow: none; text-decoration: underline; }
+#weekly-papers #wp-selection {
+  padding: 6px 10px; background: var(--wp-soft); border-radius: 6px; margin-bottom: 6px;
+}
+#weekly-papers #wp-selected { color: var(--wp-accent); font-size: .95em; }
+#weekly-papers .wp-paper {
+  display: flex; gap: 10px; align-items: center; padding: 10px 4px; border-top: 1px solid var(--wp-border);
+}
+#weekly-papers .wp-paper > :is(input,button) { flex: none; margin: 0; }
+#weekly-papers .wp-paper > button { font-size: .93em; padding: 4px 9px; }
+#weekly-papers .wp-paper > button:enabled {
+  color: var(--wp-accent); background: var(--wp-soft); border-color: currentColor; font-weight: 550;
+}
+#weekly-papers .wp-paper-info { flex: 1; min-width: 0; }
+#weekly-papers .wp-paper-info button { text-align: left; color: var(--wp-accent); font-weight: 550; border: none; padding: 0; min-height: 0; }
+#weekly-papers .wp-paper-info button:hover { box-shadow: none; text-decoration: underline; }
 #weekly-papers table { width: 100%; font-variant-numeric: tabular-nums; }
 #weekly-papers :is(td,th) { text-align: end; padding: 3px 6px; }
 #weekly-papers :is(td,th):first-child { text-align: start; }

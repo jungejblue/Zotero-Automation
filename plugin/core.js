@@ -39,8 +39,7 @@ var PaperCore = (() => {
       }
     };
     for (const [key, min, max, label] of [
-      ["day", 0, 6, "요일"], ["limit", 1, 30, "주간 편수"], ["lookback", 1, 90, "검색 기간"],
-      ["overlap", 0, 14, "중복 검색 기간"], ["pages", 1, 10, "페이지 수"]
+      ["day", 0, 6, "요일"], ["limit", 1, 30, "회당 편수"], ["pages", 1, 10, "페이지 수"]
     ]) {
       if (!Number.isInteger(cfg[key]) || cfg[key] < min || cfg[key] > max) {
         invalid(label + " 값은 " + min + "에서 " + max + " 사이의 정수여야 합니다.");
@@ -200,7 +199,7 @@ var PaperCore = (() => {
     return { classified, pending };
   }
 
-  function select(cfg, papers, rows, counts, reserved = []) {
+  function select(cfg, papers, rows, counts, reserved = [], now = Date.now()) {
     const index = new Index(rows);
     for (const id of reserved) index.ids.add("arxiv:" + baseID(id));
     const stats = { found: papers.length, duplicates: 0, irrelevant: 0 };
@@ -210,6 +209,7 @@ var PaperCore = (() => {
       if (index.duplicate(paper)) { stats.duplicates++; continue; }
       const ranks = scores(paper, cfg);
       if (!Object.keys(ranks).length) { stats.irrelevant++; continue; }
+      for (const id of Object.keys(ranks)) ranks[id] = PaperRanking.score(paper, ranks[id], now);
       candidates.push({ paper, ranks });
       index.add(paper);
     }
@@ -220,7 +220,7 @@ var PaperCore = (() => {
       const options = candidates.flatMap(c => Object.entries(c.ranks).map(([primary, score]) =>
         ({ ...c, primary, score })));
       options.sort((a, b) => totals[a.primary] - totals[b.primary] || b.score - a.score
-        || b.paper.published - a.paper.published || a.paper.id.localeCompare(b.paper.id)
+        || PaperRanking.date(b.paper) - PaperRanking.date(a.paper) || a.paper.id.localeCompare(b.paper.id)
         || a.primary.localeCompare(b.primary));
       const { paper, ranks, primary, score } = options[0];
       const topics = Object.keys(ranks);
